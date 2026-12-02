@@ -655,6 +655,7 @@ def build(topics, references, out, base):
     learn_urls = learn.build(write, page, learn_modules, references, ref_url,
                              {t["id"]: topic_heading(t) for t in topic_list}, base)
     # Exercise notebooks and their data: downloadable as files and as one ZIP per module.
+    # Solution notebooks (learn/<id>/solution/) get their own ZIP with the same data files.
     # The in-browser JupyterLite environment under lab/ is built separately (scripts/build_lab.py).
     for nb_dir in sorted(learn.LEARN.glob("*/notebook")):
         target = out / "learn" / nb_dir.parent.name / "notebook"
@@ -662,6 +663,12 @@ def build(topics, references, out, base):
         with zipfile.ZipFile(target.parent / "notebook.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             for f in sorted(nb_dir.iterdir()):
                 zf.write(f, f"{nb_dir.parent.name}/{f.name}")
+    for sol_dir in sorted(learn.LEARN.glob("*/solution")):
+        module_id = sol_dir.parent.name
+        data = [f for f in sorted((sol_dir.parent / "notebook").glob("*")) if f.suffix != ".ipynb"]
+        with zipfile.ZipFile(out / "learn" / module_id / "solution.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+            for f in sorted(sol_dir.iterdir()) + data:
+                zf.write(f, f"{module_id}-solution/{f.name}")
 
     # ---- sitemap
     urls = [f"{base}/", f"{base}/de/", f"{base}/references/"] + [f"{base}/topics/{t['id']}/" for t in topic_list] + learn_urls

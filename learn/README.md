@@ -184,7 +184,9 @@ An exercise can come with a Jupyter notebook: put it and its data files into `le
 - a download of each file and of the whole folder as `learn/<module-id>/notebook.zip`, and
 - an in-browser version (JupyterLite with a Pyodide kernel) at `lab/lab/index.html?path=<module-id>/<notebook>.ipynb`: no installation, no account, no server; files stay on the reader's device. numpy, pandas, scikit-learn, matplotlib and scipy are available.
 
-Link to both from the exercise page, e.g. in a `<div class="launch">` with two links (see the example). The in-browser version is built by `scripts/build_lab.py` after the site (in CI, or locally with `pip install jupyterlite-core==0.8.7 jupyterlite-pyodide-kernel==0.8.7 jupyter-server`). It switches the notebook's kernel to Pyodide; the downloadable copy keeps the usual `python3` kernel. Only commit the task version of a notebook – solution notebooks go in later, once students have had their time.
+Link to both from the exercise page, e.g. in a `<div class="launch">` with two links (see the example). The in-browser version is built by `scripts/build_lab.py` after the site (in CI, or locally with `pip install jupyterlite-core==0.8.7 jupyterlite-pyodide-kernel==0.8.7 jupyter-server`). It switches the notebook's kernel to Pyodide; the downloadable copy keeps the usual `python3` kernel. Only commit the task version of a notebook at first – solution notebooks go in later, once students have had their time.
+
+Solution notebooks go into `learn/<module-id>/solution/` – not next to the task notebook. The website offers them as `learn/<module-id>/solution.zip` (together with the data files from `notebook/`), and the in-browser version puts them into their own folder `<module-id>-solution/` (again with the data files), so they open at `lab/lab/index.html?path=<module-id>-solution/<notebook>.ipynb`. Link to them at the very end of the exercise page, inside a collapsed `<details class="solution-release">` with a note to work on the tasks first (see `learn/cdss-ai-exercise/`). Write the solution notes of the questions into the page's `reflect` blocks as well.
 
 ## Checking a module
 
