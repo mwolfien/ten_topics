@@ -63,41 +63,104 @@ Die Programmieraufgaben (mit `TODO` markiert) bearbeiten Sie im Notebook; meist 
 
 ```reflect
 question: "**Teil 1b:** Gehen Sie die Spalten durch. Welche Information wäre zum Vorhersagezeitpunkt **tatsächlich verfügbar** – und bei welcher sind Sie unsicher?"
+intro: "Lösungshinweis:"
+answers:
+  - "Vitalparameter, Labor, Alter und Bewusstseinslage sind zum Vorhersagezeitpunkt verfügbar."
+  - "`antibiotikum_gegeben` ist verdächtig: Ein Antibiotikum wird oft erst gegeben, *nachdem* eine Verschlechterung erkannt wurde. Im Datensatz wird es im 6-h-Fenster **nach** dem Vorhersagezeitpunkt dokumentiert."
+  - "`laktat` ist zwar verfügbar, aber nicht immer gemessen – auch das wird noch wichtig (Teil 7)."
 ```
 
 ```reflect
 question: "**Teil 2c:** Eine Kollegin schlägt vor, die Atemfrequenz-Schwelle auf `> 22` zu ändern. Welcher Test schlägt fehl – und was lernen Sie daraus?"
+intro: "Lösungshinweis:"
+answers:
+  - "Der Grenzwert-Test `atemfrequenz=22, rr_systolisch=100` schlägt fehl. Genau dafür sind Regressionstests da: Eine scheinbar kleine Änderung verändert das Verhalten an der Schwelle – und ohne Test würde es niemand merken."
+  - "Ob `> 22` oder `>= 22` richtig ist, entscheidet nicht der Code, sondern die Wissensquelle (Leitlinie, Score-Definition). Deshalb: Regel **und** Quelle versionieren."
 ```
 
 ```reflect
 question: "**Teil 2d:** Die Spezifität der Regel ist hoch, die Sensitivität niedrig. Passt das zur Aussage, dass qSOFA nicht als alleiniges Screening-Instrument empfohlen wird?"
+intro: "Lösungshinweis:"
+answers:
+  - "Ja. Die Regel schlägt selten an (Spezifität 0,96, wenige Fehlalarme), übersieht aber die Mehrheit der Verschlechterungen (Sensitivität 0,22)."
+  - "qSOFA wurde für die Prognose schlechter Verläufe bei vermuteter Infektion entwickelt, nicht als Screening-Werkzeug – ein Score ist nur für das Outcome sinnvoll interpretierbar, für das er gebaut wurde."
 ```
 
 ```reflect
 question: "**Teil 3:** Die AUC sagt, wie gut das Modell Patient:innen mit und ohne Ereignis *ordnet*. Kann man mit einer AUC allein schon einen Alert auslösen? Was fehlt noch?"
+intro: "Lösungshinweis:"
+answers:
+  - "Nein. Für einen Alert brauchen wir eine **Entscheidungsschwelle (Threshold)** – erst sie macht aus einer Wahrscheinlichkeit eine Ja/Nein-Entscheidung."
+  - "Die AUC (hier 0,80) ist über alle möglichen Thresholds gemittelt und sagt nichts darüber, welcher Threshold im Workflow sinnvoll ist."
 ```
 
 ```reflect
 question: "**Teil 4b:** Die Station sagt: „Mehr als 15 Alerts pro 100 Patient:innen schauen wir uns nicht mehr ernsthaft an.“ Welchen Threshold wählen Sie? Wie hoch sind dann Sensitivität und PPV? Und wer sollte diese Entscheidung eigentlich treffen?"
+intro: "Lösungshinweis:"
+answers:
+  - "Mit der Grenze von 15 Alerts/100 landet man bei einem Threshold von etwa **0,4**: 12 Alerts pro 100 Patient:innen, Sensitivität 0,34, PPV 0,49 (bei 0,3 wären es schon fast 19 Alerts/100)."
+  - "Die Sensitivität sinkt dabei deutlich – ein Teil der Verschlechterungen wird übersehen."
+  - "Das ist keine rein mathematische Entscheidung: Sie wägt Alert-Belastung gegen übersehene Fälle ab und gehört deshalb zu klinischer Leitung, Pflege, Qualitätsmanagement und Informatik gemeinsam."
 ```
 
 ```reflect
 question: "**Teil 5b:** Mit `antibiotikum_gegeben` wird das Modell deutlich „besser“. Würden Sie es so ausrollen? **Wann war diese Information verfügbar?**"
+intro: "Lösungshinweis:"
+answers:
+  - "Nein. `antibiotikum_gegeben` wird im 6-h-Fenster *nach* dem Vorhersagezeitpunkt dokumentiert – oft gerade *weil* die Verschlechterung erkannt wurde. Das Modell nutzt Information aus der Zukunft: **Data Leakage** (AUC 0,94 statt 0,80)."
+  - "Im Realbetrieb fehlt diese Information zum Vorhersagezeitpunkt, die gemessene Performance ist also unrealistisch."
+  - "Prüffrage für jede Variable: *Zu welchem Zeitpunkt ist sie im System verfügbar?*"
 ```
 
 ```reflect
 question: "**Teil 6:** Die AUC ist in Klinik B fast gleich. Was bedeutet es für die Ärztin in Klinik B, wenn das System „Risiko 40 %“ anzeigt?"
+intro: "Lösungshinweis:"
+answers:
+  - "Die Kalibrierungskurve für Klinik B liegt deutlich unter der Diagonale: Das Modell **überschätzt** die Risiken systematisch (im Mittel 19,7 % vorhergesagt, 8,6 % beobachtet), weil es die höhere Ereignisrate aus Klinik A gelernt hat."
+  - "„40 %“ bedeutet in Klinik B tatsächlich ein deutlich niedrigeres Risiko. Die Rangfolge der Patient:innen stimmt noch (AUC 0,80 stabil), die Zahl selbst nicht – **Diskrimination ≠ Kalibrierung**."
+  - "Zusätzlich sinkt der PPV (0,49 → 0,28), weil die Prävalenz niedriger ist."
 ```
 
 ```reflect
 question: "**Teil 7b:** Welches Vorzeichen hat der Koeffizient von `laktat_fehlt` – und was hat das Modell damit eigentlich gelernt? Wäre dieses Wissen auf Klinik A übertragbar?"
+intro: "Lösungshinweis:"
+answers:
+  - "Der Koeffizient ist negativ (etwa −0,5): „Laktat fehlt“ bedeutet in Klinik B „vermutlich weniger krank“, weil dort nur bei Verdacht gemessen wird. Das Modell lernt also das **Verhalten der Klinik**, nicht die Physiologie."
+  - "In Klinik A wird fast immer gemessen – dort trägt das Fehlen kaum Information, das gelernte Muster wäre nicht übertragbar."
+  - "Genau das zeigen auch reale EHR-Studien: Schon *ob* und *wann* ein Labortest angeordnet wird, kann prädiktiver sein als sein Ergebnis [@agniel2018]."
 ```
 
 ```reflect
 question: "**Teil 8:** Füllen Sie die CDSS-Kette für Ihr System aus, in Stichworten: **DATA** (welche Daten, wie aktuell?), **TRIGGER** (wann läuft es?), **LOGIC** (Regel, Modell oder beides? welcher Threshold?), **OUTPUT** (Info, Warnung, Hard Stop? an wen?), **ACTION** (was soll die Person konkret tun?), **FEEDBACK** (welche Kennzahlen überwachen Sie nach dem Go-live?)."
 rows: 7
+intro: "Beispiellösung:"
+answers:
+  - "**DATA:** Vitalparameter aus dem PDMS bzw. der Kurve, Labor aus dem LIS; nur Werte, die zum Zeitpunkt verfügbar sind (kein Antibiotikum!)"
+  - "**TRIGGER:** ereignisgesteuert bei neuem Vitalwert oder Laborbefund; zusätzlich beim Öffnen der Patientin (`patient-view`)"
+  - "**LOGIC:** Hybrid: harte Regel für eindeutige Konstellationen + Modell mit lokal festgelegtem Threshold; lokal rekalibriert"
+  - "**OUTPUT:** Warnung (kein Hard Stop) an das zuständige Team, mit Begründung (welche Werte auffällig)"
+  - "**ACTION:** klinische Reevaluation innerhalb einer definierten Zeit, Dokumentation der Bewertung"
+  - "**FEEDBACK:** Alerts/Tag, Override-Rate, Sensitivität/PPV im Verlauf, Kalibrierung, Daten-Drift, Outcomes"
 ```
 
 ```reflect
 question: "**Abschlussfrage:** Ihr Notebook ist ein Lehrprototyp. Was müsste sich ändern, damit es zu einem Medizinprodukt wird – und welche Rolle spielt dabei die **Zweckbestimmung**?"
+intro: "Lösungshinweis:"
+answers:
+  - "Entscheidend ist die **Zweckbestimmung**. In dieser Übung dient das Notebook ausschließlich Lehre und Forschung und hat keine medizinische Zweckbestimmung."
+  - "Sobald Software vom Hersteller dafür bestimmt wird, Informationen für diagnostische oder therapeutische Entscheidungen zu liefern, muss ihre regulatorische Einordnung geklärt werden – **bevor** sie klinisch eingesetzt wird."
+  - "Dann greift die MDR (typischerweise Regel 11, mindestens Klasse IIa) – mit Qualitätsmanagement, klinischer Bewertung, Risikomanagement und Überwachung nach dem Inverkehrbringen bzw. bei Eigenherstellung den Anforderungen nach Art. 5 Abs. 5 MDR."
+  - "Für KI-basierte Medizinprodukte kommen die Pflichten des AI Act hinzu."
 ```
+
+## Musterlösung
+
+<details class="solution-release">
+<summary>Musterlösung zum Notebook anzeigen</summary>
+<p class="callout">Bearbeiten Sie die Aufgaben <strong>zuerst selbst</strong> – auch wenn Sie nicht fertig werden. Aus dem Vergleich mit der eigenen Lösung lernen Sie am meisten.</p>
+<p>Das Lösungsnotebook enthält den vollständigen Code für alle <code>TODO</code>-Aufgaben (einschließlich Bonus) und die Lösungshinweise zu den Fragen. Im Browser öffnet es sich im eigenen Ordner <code>cdss-ai-exercise-solution</code>, getrennt von Ihrem Aufgabennotebook – Ihre eigene Bearbeitung bleibt unverändert.</p>
+<div class="launch">
+<a class="primary" href="../../../lab/lab/index.html?path=cdss-ai-exercise-solution/Uebung_VL6_CDSS_Loesung.ipynb">▶ Lösung im Browser öffnen</a>
+<a href="../solution.zip" download>⬇ Lösung und Daten herunterladen (ZIP)</a>
+</div>
+</details>

@@ -5,6 +5,9 @@ They are copied to <out>/lab/ under <module-id>/, so a notebook opens at
 
     lab/lab/index.html?path=<module-id>/<notebook>.ipynb
 
+Solution notebooks in learn/<module-id>/solution/ go to a separate folder <module-id>-solution/
+(with copies of the data files), so they do not sit next to the task notebooks.
+
 Everything runs in the reader's browser: no account, no server, files stay on their device.
 Python packages such as numpy, pandas, scikit-learn and matplotlib are loaded from the Pyodide CDN.
 
@@ -38,9 +41,14 @@ def main():
         return
     with tempfile.TemporaryDirectory() as tmp:
         contents = Path(tmp) / "contents"
-        for nb_dir in notebook_dirs:
-            target = contents / nb_dir.parent.name
-            shutil.copytree(nb_dir, target)
+        folders = [(nb_dir, contents / nb_dir.parent.name) for nb_dir in notebook_dirs]
+        folders += [(sol_dir, contents / f"{sol_dir.parent.name}-solution") for sol_dir in sorted(LEARN.glob("*/solution"))]
+        for src, target in folders:
+            shutil.copytree(src, target)
+            if src.name == "solution":  # the solution needs the same data files as the task notebook
+                for f in (src.parent / "notebook").iterdir():
+                    if f.suffix != ".ipynb":
+                        shutil.copy(f, target / f.name)
             # The downloadable notebooks ask for the usual "python3" kernel; in the browser it is Pyodide.
             for nb_file in target.glob("*.ipynb"):
                 nb = json.loads(nb_file.read_text(encoding="utf-8"))
